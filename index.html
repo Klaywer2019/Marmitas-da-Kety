@@ -49,12 +49,23 @@
 
   <!-- Conteúdo Principal -->
   <main class="max-w-md mx-auto p-4 space-y-5">
+    <!-- Cardápio da Semana -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-bowl-food text-orange-500"></i> Cardápio da Semana
+        </h2>
+        <span class="text-[11px] text-zinc-400">350g cada</span>
+      </div>
+      <div id="menu-container" class="space-y-3"></div>
+    </section>
+
     <!-- Formulário do Cliente -->
     <section class="card-dark p-4 rounded-2xl space-y-3">
       <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-[#27272a] pb-2">
         <i class="fa-solid fa-location-dot text-orange-500"></i> Dados da Entrega
       </h3>
-      
+
       <div>
         <label class="block text-xs font-medium text-zinc-400 mb-1">Seu Nome *</label>
         <input type="text" id="client-name" placeholder="Como podemos te chamar?" class="w-full text-sm bg-[#0f0f11] border border-[#27272a] rounded-xl p-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-orange-500">
@@ -79,7 +90,6 @@
         <textarea id="client-obs" placeholder="Ex: Preferência de dias de entrega, troco para quanto, etc." rows="2" class="w-full text-sm bg-[#0f0f11] border border-[#27272a] rounded-xl p-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-orange-500 resize-none"></textarea>
       </div>
     </section>
-
   </main>
 
   <!-- Barra Fixa Inferior -->
@@ -131,7 +141,8 @@
       </div>
     </div>
   </div>
-<!-- Modal Admin -->
+
+  <!-- Modal Admin -->
   <div id="admin-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="card-dark w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar border border-zinc-700">
       <div class="flex justify-between items-center border-b border-[#27272a] pb-3">
@@ -143,8 +154,7 @@
           <i class="fa-solid fa-xmark text-xl"></i>
         </button>
       </div>
-
-      <form id="add-item-form" onsubmit="saveItem(event)" class="space-y-2.5 bg-[#0f0f11] p-3.5 rounded-xl border border-[#27272a]">
+<form id="add-item-form" onsubmit="saveItem(event)" class="space-y-2.5 bg-[#0f0f11] p-3.5 rounded-xl border border-[#27272a]">
         <h4 id="form-title" class="font-bold text-xs text-orange-400 uppercase tracking-wider">+ Cadastrar Prato da Semana</h4>
         <input type="hidden" id="editing-item-id" value="">
         <input type="text" id="item-title" placeholder="Nome do Prato" required class="w-full text-xs bg-[#18181c] border border-[#27272a] rounded-lg p-2.5 text-white focus:outline-none focus:border-orange-500">
@@ -171,10 +181,9 @@
 
     let selectedPaymentMethod = 'Pix';
 
-    // Pratos fixos atualizados com base no cardápio oficial da Kety
     const defaultMenuItems = [
-      { id: 1, title: 'Filé mignon suíno', desc: 'Arroz, feijão e legumes[span_5](start_span)[span_5](end_span)', price: 19.50, active: true },
-      { id: 2, title: 'Frango desfiado', desc: 'Arroz, feijão e legumes[span_6](start_span)[span_6](end_span)', price: 19.50, active: true }
+      { id: 1, title: 'Filé mignon suíno', desc: 'Arroz, feijão e legumes', price: 19.50, active: true },
+      { id: 2, title: 'Frango desfiado', desc: 'Arroz, feijão e legumes', price: 19.50, active: true }
     ];
 
     let menuItems = JSON.parse(localStorage.getItem('kety_menu_fixed_v3'));
@@ -215,12 +224,12 @@
         return;
       }
 
-      activeItems.forEach(item => {
+      activeItems.forEach((item, index) => {
         const qty = cart[item.id] || 0;
         container.innerHTML += `
           <div class="card-dark p-4 rounded-2xl flex justify-between items-center gap-3">
             <div class="flex-1">
-              <h3 class="font-bold text-white text-sm">${item.title}</h3>
+              <h3 class="font-bold text-white text-sm">${index + 1}. ${item.title}</h3>
               <p class="text-xs text-zinc-400 mt-1">${item.desc}</p>
               <p class="text-orange-400 font-bold text-xs mt-1">R$ ${item.price.toFixed(2).replace('.', ',')}</p>
             </div>
@@ -379,14 +388,13 @@
         list.innerHTML = `<p class="text-center text-zinc-500 py-4 text-xs">Nenhum prato cadastrado.</p>`;
         return;
       }
-
-      menuItems.forEach(item => {
+menuItems.forEach(item => {
         list.innerHTML += `
           <div class="flex items-center justify-between p-3 bg-[#0f0f11] rounded-xl border border-[#27272a] text-xs">
             <div class="flex-1 pr-2">
               <p class="font-bold text-white">${item.title}</p>
               <p class="text-zinc-400 text-[11px] truncate">${item.desc}</p>
-              <p class="text-orange-400 font-medium text-[11px] mt-0.5">R$ ${item.price.toFixed(2)}</p>
+              <p class="text-orange-400 font-medium text-[11px] mt-0.5">R$ ${item.price.toFixed(2).replace('.', ',')}</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button onclick="editItem(${item.id})" class="text-orange-400 hover:text-orange-300 p-1.5 bg-[#18181c] border border-[#27272a] rounded-lg">
@@ -403,7 +411,8 @@
         `;
       });
     }
-function saveItem(e) {
+
+    function saveItem(e) {
       e.preventDefault();
       const idInput = document.getElementById('editing-item-id').value;
       const title = document.getElementById('item-title').value.trim();
@@ -420,14 +429,13 @@ function saveItem(e) {
           item.price = price;
         }
       } else {
-        const newItem = {
+        menuItems.push({
           id: Date.now(),
           title,
           desc,
           price,
           active: true
-        };
-        menuItems.push(newItem);
+        });
       }
 
       saveMenu();
@@ -435,29 +443,30 @@ function saveItem(e) {
     }
 
     function editItem(id) {
-      const item = menuItems.find(i => i.id === id);
-      if (item) {
-        document.getElementById('editing-item-id').value = item.id;
-        document.getElementById('item-title').value = item.title;
-        document.getElementById('item-desc').value = item.desc;
-        document.getElementById('item-price').value = item.price;
+      const item = menuItems.find(i => i.id == id);
+      if (!item) return;
 
-        document.getElementById('form-title').innerText = '✏️ Editar Prato';
-        document.getElementById('save-btn').innerText = 'Atualizar';
-        document.getElementById('cancel-edit-btn').classList.remove('hidden');
-      }
+      document.getElementById('editing-item-id').value = item.id;
+      document.getElementById('item-title').value = item.title;
+      document.getElementById('item-desc').value = item.desc;
+      document.getElementById('item-price').value = item.price;
+      document.getElementById('form-title').innerText = '✏️ Editar Prato';
+      document.getElementById('save-btn').innerText = 'Atualizar';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
     }
 
     function cancelEdit() {
-      document.getElementById('add-item-form').reset();
       document.getElementById('editing-item-id').value = '';
+      document.getElementById('item-title').value = '';
+      document.getElementById('item-desc').value = '';
+      document.getElementById('item-price').value = '';
       document.getElementById('form-title').innerText = '+ Cadastrar Prato da Semana';
       document.getElementById('save-btn').innerText = 'Salvar';
       document.getElementById('cancel-edit-btn').classList.add('hidden');
     }
 
     function toggleItemActive(id) {
-      const item = menuItems.find(i => i.id === id);
+      const item = menuItems.find(i => i.id == id);
       if (item) {
         item.active = !item.active;
         saveMenu();
@@ -465,11 +474,12 @@ function saveItem(e) {
     }
 
     function deleteItem(id) {
-      menuItems = menuItems.filter(i => i.id !== id);
+      menuItems = menuItems.filter(i => i.id != id);
       delete cart[id];
       saveMenu();
     }
 
+    // Inicialização
     renderMenu();
   </script>
 </body>
