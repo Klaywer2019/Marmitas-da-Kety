@@ -141,7 +141,6 @@
       </div>
     </div>
   </div>
-
   <!-- Modal Admin -->
   <div id="admin-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="card-dark w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar border border-zinc-700">
@@ -154,13 +153,14 @@
           <i class="fa-solid fa-xmark text-xl"></i>
         </button>
       </div>
-<form id="add-item-form" onsubmit="saveItem(event)" class="space-y-2.5 bg-[#0f0f11] p-3.5 rounded-xl border border-[#27272a]">
+
+      <form id="add-item-form" onsubmit="saveItem(event)" class="space-y-2.5 bg-[#0f0f11] p-3.5 rounded-xl border border-[#27272a]">
         <h4 id="form-title" class="font-bold text-xs text-orange-400 uppercase tracking-wider">+ Cadastrar Prato da Semana</h4>
         <input type="hidden" id="editing-item-id" value="">
         <input type="text" id="item-title" placeholder="Nome do Prato" required class="w-full text-xs bg-[#18181c] border border-[#27272a] rounded-lg p-2.5 text-white focus:outline-none focus:border-orange-500">
         <input type="text" id="item-desc" placeholder="Acompanhamentos (Ex: Arroz, feijão, legumes)" required class="w-full text-xs bg-[#18181c] border border-[#27272a] rounded-lg p-2.5 text-white focus:outline-none focus:border-orange-500">
         <div class="grid grid-cols-2 gap-2">
-          <input type="number" step="0.01" id="item-price" placeholder="Preço (Ex: 19.50)" required class="text-xs bg-[#18181c] border border-[#27272a] rounded-lg p-2.5 text-white focus:outline-none focus:border-orange-500">
+          <input type="number" step="0.01" id="item-price" placeholder="Preço (Ex: 25.00)" required class="text-xs bg-[#18181c] border border-[#27272a] rounded-lg p-2.5 text-white focus:outline-none focus:border-orange-500">
           <div class="flex gap-1">
             <button type="button" id="cancel-edit-btn" onclick="cancelEdit()" class="hidden w-1/3 bg-zinc-800 text-zinc-400 font-bold text-xs py-2.5 rounded-lg transition">X</button>
             <button type="submit" id="save-btn" class="flex-1 bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs py-2.5 rounded-lg transition">Salvar</button>
@@ -182,29 +182,28 @@
     let selectedPaymentMethod = 'Pix';
 
     const defaultMenuItems = [
-      { id: 1, title: 'Filé mignon suíno', desc: 'Arroz, feijão e legumes', price: 19.50, active: true },
-      { id: 2, title: 'Frango desfiado', desc: 'Arroz, feijão e legumes', price: 19.50, active: true }
+      { id: 1, title: 'Filé mignon suíno', desc: 'Arroz, feijão e legumes', price: 25.00, active: true },
+      { id: 2, title: 'Frango desfiado', desc: 'Arroz, feijão e legumes', price: 25.00, active: true },
+      { id: 3, title: 'Carne Desfiada', desc: 'Arroz, feijão e legumes', price: 30.00, active: true },
+      { id: 4, title: 'Peito de Frango cozido', desc: 'Arroz, feijão e legumes', price: 25.00, active: true },
+      { id: 5, title: 'Strogonoff de frango', desc: 'Arroz e batata palha', price: 25.00, active: true },
+      { id: 6, title: 'Panqueca de Carne', desc: 'Arroz, batata palha e queijo ralado', price: 25.00, active: true },
+      { id: 7, title: 'Panqueca de Frango', desc: 'Arroz, batata palha e queijo ralado', price: 25.00, active: true },
+      { id: 8, title: 'Filé de Frango', desc: 'Arroz, feijão e legumes', price: 25.00, active: true }
     ];
 
-    let menuItems = JSON.parse(localStorage.getItem('kety_menu_fixed_v3'));
+    let menuItems = JSON.parse(localStorage.getItem('kety_menu_fixed_v4'));
     if (!menuItems || menuItems.length === 0) {
       menuItems = defaultMenuItems;
-      localStorage.setItem('kety_menu_fixed_v3', JSON.stringify(menuItems));
+      localStorage.setItem('kety_menu_fixed_v4', JSON.stringify(menuItems));
     }
 
     let cart = {};
 
     function saveMenu() {
-      localStorage.setItem('kety_menu_fixed_v3', JSON.stringify(menuItems));
+      localStorage.setItem('kety_menu_fixed_v4', JSON.stringify(menuItems));
       renderMenu();
       renderAdminList();
-    }
-
-    function getUnitPrice(totalQty) {
-      if (totalQty >= 15) return 16.50;
-      if (totalQty >= 10) return 17.50;
-      if (totalQty >= 5)  return 18.00;
-      return 19.50;
     }
 
     function renderMenu() {
@@ -258,24 +257,23 @@
 
     function calculateTotal() {
       let totalQty = 0;
-      for (const id in cart) {
-        totalQty += cart[id];
-      }
+      let totalAmount = 0;
 
-      const unitPrice = getUnitPrice(totalQty);
-      const totalAmount = totalQty * unitPrice;
+      for (const id in cart) {
+        const item = menuItems.find(i => i.id == id);
+        if (item) {
+          totalQty += cart[id];
+          totalAmount += cart[id] * item.price;
+        }
+      }
 
       document.getElementById('total-items-count').innerText = `${totalQty} Marmita${totalQty !== 1 ? 's' : ''} no total`;
       document.getElementById('total-price').innerText = `R$ ${totalAmount.toFixed(2).replace('.', ',')}`;
 
       const badge = document.getElementById('unit-price-badge');
-      if (totalQty > 0) {
-        badge.innerText = `(R$ ${unitPrice.toFixed(2).replace('.', ',')}/un)`;
-      } else {
-        badge.innerText = '';
-      }
+      badge.innerText = '';
 
-      return { totalQty, unitPrice, totalAmount };
+      return { totalQty, totalAmount };
     }
 
     function selectPayment(method) {
@@ -304,7 +302,7 @@
         return;
       }
 
-      const { totalQty, unitPrice, totalAmount } = calculateTotal();
+      const { totalQty, totalAmount } = calculateTotal();
       let orderText = `*NOVO PEDIDO - MARMITAS DA KETY* 🍱\n\n`;
       orderText += `👤 *Cliente:* ${name}\n`;
       orderText += `📍 *Endereço:* ${address}\n`;
@@ -315,12 +313,12 @@
       orderKeys.forEach(id => {
         const item = menuItems.find(i => i.id == id);
         if (item) {
-          orderText += `• ${cart[id]}x ${item.title} (R$ ${item.price.toFixed(2).replace('.', ',')})\n`;
+          const subtotal = cart[id] * item.price;
+          orderText += `• ${cart[id]}x ${item.title} — R$ ${subtotal.toFixed(2).replace('.', ',')}\n`;
         }
       });
 
       orderText += `\n📦 *Total de Marmitas:* ${totalQty}`;
-      orderText += `\n🏷️ *Preço por Unidade:* R$ ${unitPrice.toFixed(2).replace('.', ',')}`;
       orderText += `\n💰 *VALOR TOTAL: R$ ${totalAmount.toFixed(2).replace('.', ',')}*`;
 
       const encodedMsg = encodeURIComponent(orderText);
@@ -388,7 +386,8 @@
         list.innerHTML = `<p class="text-center text-zinc-500 py-4 text-xs">Nenhum prato cadastrado.</p>`;
         return;
       }
-menuItems.forEach(item => {
+
+      menuItems.forEach(item => {
         list.innerHTML += `
           <div class="flex items-center justify-between p-3 bg-[#0f0f11] rounded-xl border border-[#27272a] text-xs">
             <div class="flex-1 pr-2">
